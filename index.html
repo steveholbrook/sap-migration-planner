@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SNP SAP Migration Planner - Calculate budget hours, allocate phases, and manage resources for SAP migration projects">
+<title>SNP SAP Migration Planner</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%230a6ed1'>S</text></svg>">
+<style>
+:root{--sap-shell-bg:#f7f7f7;--sap-panel:#ffffff;--sap-accent:#0a6ed1;--sap-accent-2:#0854a0;--sap-text:#222;--sap-muted:#6a6d70;--sap-border:#d9d9d9;--sap-success:#107e3e;--sap-warning:#e9730c;--sap-error:#bb0000;--radius:8px;--gap:12px;}
+html,body{margin:0;padding:0;background:var(--sap-shell-bg);color:var(--sap-text);font:14px/1.4 "72","Segoe UI",Roboto,Arial,sans-serif;}
+*{box-sizing:border-box;}
+.app-header{background:linear-gradient(180deg,#0b74de 0%, #095cab 100%);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:0 2px 8px rgba(9,92,171,0.3);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand svg{height:28px;width:auto;}
+.steps{display:flex;gap:8px;align-items:center;}
+.chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:12px;cursor:pointer;transition:all 0.2s;}
+.chip:hover{background:rgba(255,255,255,.2);}
+.chip.active{background:#fff;color:#0a6ed1;border-color:#fff;font-weight:600;}
+.budget-display{background:linear-gradient(135deg, #0a6ed1 0%, #0854a0 100%);color:#fff;padding:12px 20px;margin:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:20px;box-shadow:0 2px 8px rgba(8,84,160,0.2);}
+.budget-display.hidden{display:none;}
+.budget-display .label{font-size:14px;opacity:0.9;}
+.budget-display .value{font-size:28px;font-weight:700;}
+.content{display:flex;gap:16px;padding:16px;align-items:flex-start;}
+.panel{background:var(--sap-panel);border:1px solid var(--sap-border);border-radius:var(--radius);padding:20px;box-shadow:0 2px 4px rgba(0,0,0,.06);}
+.left{flex:1;min-width:600px;}
+.right{width:380px;position:sticky;top:12px;align-self:flex-start;}
+h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.2px;}
+h2{margin:0 0 12px 0;font-size:18px;font-weight:600;color:var(--sap-text);}
+h3{margin:20px 0 10px 0;font-size:13px;color:var(--sap-accent);text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.full-width{grid-column:1/-1;}
+label{font-size:12px;color:var(--sap-muted);font-weight:500;}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{padding:9px 12px;border:1px solid var(--sap-border);border-radius:6px;background:#fff;color:var(--sap-text);font-size:14px;transition:border-color 0.2s;}
+input[type="text"]:focus,input[type="number"]:focus,input[type="date"]:focus,select:focus,textarea:focus{outline:none;border-color:var(--sap-accent);box-shadow:0 0 0 3px rgba(10,110,209,0.1);}
+input[type="number"]{text-align:right;}
+textarea{min-height:70px;resize:vertical;width:100%;font-family:inherit;}
+.radio-group{display:flex;gap:16px;align-items:center;margin-top:8px;}
+.radio-group label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--sap-text);}
+.btnbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:16px;}
+.btn{padding:9px 14px;border-radius:6px;border:1px solid var(--sap-border);background:#fff;color:var(--sap-text);cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;}
+.btn:hover{background:#f5f5f5;border-color:var(--sap-accent);transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+.btn.primary{background:var(--sap-accent);color:#fff;border-color:var(--sap-accent-2);}
+.btn.primary:hover{background:var(--sap-accent-2);}
+.btn.small{padding:6px 10px;font-size:12px;}
+.btn.danger{background:#fff;color:var(--sap-error);border-color:var(--sap-error);}
+.btn.danger:hover{background:#fee;color:var(--sap-error);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.result{display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid var(--sap-accent);border-radius:8px;background:linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);margin-top:16px;}
+.result .value{font-size:24px;font-weight:700;color:var(--sap-accent-2);}
+.table{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.1);}
+.table th,.table td{border-bottom:1px solid var(--sap-border);border-right:1px solid var(--sap-border);padding:12px;text-align:left;vertical-align:middle;}
+.table th:last-child,.table td:last-child{border-right:none;}
+.table tbody tr:last-child td{border-bottom:none;}
+.table th{background:linear-gradient(180deg, #f8fafb 0%, #f2f5f7 100%);font-weight:600;font-size:12px;color:var(--sap-text);text-transform:uppercase;letter-spacing:0.5px;}
+.table td{background:#fff;font-size:14px;}
+.table tbody tr:hover td{background:#f8fafb;}
+.table td.center,.table th.center{text-align:center;}
+.small{font-size:12px;color:var(--sap-muted);}
+.hidden{display:none !important;}
+.pill{padding:4px 10px;border-radius:12px;background:#e3f2fd;display:inline-block;font-size:11px;font-weight:600;color:#0854a0;}
+.multi-select{position:relative;}
+.multi-select-display{padding:9px 12px;border:1px solid var(--sap-border);border-radius:6px;background:#fff;cursor:pointer;min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;transition:border-color 0.2s;}
+.multi-select-display:hover{border-color:var(--sap-accent);}
+.multi-select-tag{background:#e3f2fd;padding:3px 10px;border-radius:14px;font-size:12px;display:inline-flex;align-items:center;gap:4px;font-weight:500;color:#0854a0;}
+.multi-select-tag .remove{cursor:pointer;color:#666;font-weight:bold;}
+.multi-select-tag .remove:hover{color:#bb0000;}
+.multi-select-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--sap-border);border-radius:6px;margin-top:2px;max-height:200px;overflow-y:auto;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,0.12);}
+.multi-select-option{padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background 0.15s;}
+.multi-select-option:hover{background:#f0f7ff;}
+.multi-select-option input[type="checkbox"]{margin:0;}
+.multi-select-info{font-size:11px;color:var(--sap-warning);margin-top:4px;}
+.special-instructions{background:#f8fafb;border:1px solid #e1e8ed;border-radius:8px;padding:16px;margin-top:16px;}
+.instruction-item.removed{display:none;}
+.formula-box{margin-top:16px;padding:14px;background:linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);border-radius:8px;border:1px solid #cce0f5;}
+.phase-preview{border:1px solid #e1e8ed;border-radius:6px;padding:16px;background:#fff;margin-top:16px;}
+.timeline-container{overflow:auto;margin-top:16px;border:1px solid var(--sap-border);border-radius:8px;background:#fff;max-height:600px;box-shadow:0 2px 4px rgba(0,0,0,.06);}
+.timeline-table{border-collapse:separate;border-spacing:0;font-size:11px;min-width:100%;}
+.timeline-table th{background:linear-gradient(180deg, #f8fafb 0%, #f2f5f7 100%);border:1px solid var(--sap-border);padding:6px 4px;text-align:center;font-weight:600;position:sticky;top:0;z-index:20;font-size:10px;}
+.timeline-table th.month-header{background:linear-gradient(180deg, #e8f1fb 0%, #dde9f5 100%);font-size:11px;font-weight:700;color:var(--sap-accent);}
+.timeline-table td{border:1px solid #e5e5e5;padding:0;height:28px;min-width:32px;text-align:center;position:relative;background:#fff;}
+.timeline-table .phase-label{min-width:140px;text-align:left;padding:6px 12px;background:linear-gradient(90deg, #fafbfc 0%, #f8f9fa 100%);font-weight:600;position:sticky;left:0;z-index:10;border-right:2px solid var(--sap-accent);font-size:12px;}
+.timeline-table .subphase-label{min-width:160px;text-align:left;padding:6px 12px 6px 20px;background:#fcfcfc;position:sticky;left:0;z-index:9;border-right:2px solid var(--sap-border);font-size:11px;color:#666;}
+.timeline-block{height:24px;margin:2px;border-radius:3px;opacity:0.85;transition:opacity 0.2s;}
+.timeline-block:hover{opacity:1;}
+.phase-color-0{background:#4CAF50;}.phase-color-1{background:#2196F3;}.phase-color-2{background:#FF9800;}.phase-color-3{background:#9C27B0;}.phase-color-4{background:#F44336;}.phase-color-5{background:#00BCD4;}.phase-color-6{background:#FFC107;}.phase-color-7{background:#795548;}
+.subphase-controls{display:flex;gap:8px;align-items:center;}
+.subphase-row{background:#f8f9fa !important;}
+.subphase-row td:first-child{padding-left:30px;font-style:italic;color:#666;}
+.error{color:var(--sap-error);font-weight:600;}.warning{color:var(--sap-warning);font-weight:600;}.success{color:var(--sap-success);font-weight:600;}
+@media (max-width: 1200px){.content{flex-direction:column;}.left{min-width:100%;}.right{width:100%;position:relative;}}
+@media (max-width: 768px){.form-grid{grid-template-columns:1fr;}.app-header{flex-direction:column;align-items:flex-start;}.steps{width:100%;justify-content:space-between;}.chip{font-size:10px;padding:4px 8px;}}
+</style>
+</head>
+<body>
+<div class="app-header">
+  <div class="brand">
+    <svg viewBox="0 0 100 28" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="28" fill="#fff" rx="4"/>
+      <text x="50" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0a6ed1">SNP</text>
+    </svg>
+    <h1 id="headerTitle">Step 1 · Create Budget Hours</h1>
+  </div>
+  <div class="steps">
+    <span class="chip active" id="stepChip1">1. Budget</span>
+    <span class="chip" id="stepChip2">2. Phases</span>
+    <span class="chip" id="stepChip3">3. Resources</span>
+  </div>
+</div>
+
+<div class="budget-display hidden" id="budgetBar">
+  <div class="label">Total Budget Hours:</div>
+  <div class="value" id="budgetHoursTop">—</div>
+  <div class="small" id="durationInfoTop"></div>
+</div>
+
+<div class="content">
+  <div class="panel left" id="panelStep1">
+    <h2>Project Inputs</h2>
+    <h3>Customer Information</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Customer Name *</label>
+        <input type="text" id="customerName" placeholder="Enter customer name" value="ACME Retail Ltd">
+      </div>
+      <div class="field">
+        <label>Custom Objects / Non-Standard Scope *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="customObjects" value="Yes"> Yes</label>
+          <label><input type="radio" name="customObjects" value="No" checked> No</label>
+        </div>
+      </div>
+    </div>
+    <h3>Project Timeline</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Start Date *</label>
+        <input type="date" id="startDate" value="2025-06-01">
+      </div>
+      <div class="field">
+        <label>End Date *</label>
+        <input type="date" id="endDate" value="2026-02-28">
+      </div>
+    </div>
+    <h3>Source System Details</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Source System Application *</label>
+        <input type="text" id="srcApp" placeholder="e.g., SAP ECC 6.0 EhP8" value="SAP ECC 6.0 EhP8">
+      </div>
+      <div class="field">
+        <label>Source System DB *</label>
+        <input type="text" id="srcDb" placeholder="e.g., Oracle 12c" value="Oracle 12c">
+      </div>
+      <div class="field">
+        <label>SAP Module Count *</label>
+        <input type="number" id="moduleCount" min="0" step="1" value="6">
+      </div>
+      <div class="field">
+        <label>Database Size (TB) *</label>
+        <input type="number" id="dbSizeTb" min="0" step="0.1" value="17">
+      </div>
+    </div>
+    <h3>Migration Configuration</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Type of Migration *</label>
+        <select id="migrationType">
+          <option value="">Select...</option>
+          <option>Selective</option>
+          <option selected>Non-Selective</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Core Technology *</label>
+        <select id="coreTech">
+          <option value="">Select...</option>
+          <option>DTS</option>
+          <option selected>TC</option>
+        </select>
+      </div>
+      <div class="field full-width">
+        <label>Support Technology * (Multiple Selection)</label>
+        <div class="multi-select" id="supportTechContainer">
+          <div class="multi-select-display" id="supportTechDisplay">
+            <span class="small">Click to select technologies...</span>
+          </div>
+          <div class="multi-select-dropdown hidden" id="supportTechDropdown">
+            <div class="multi-select-option">
+              <input type="checkbox" value="TDO" id="st_tdo">
+              <label for="st_tdo">TDO (Test Data Orchestration)</label>
+            </div>
+            <div class="multi-select-option">
+              <input type="checkbox" value="SNP Validate" id="st_validate">
+              <label for="st_validate">SNP Validate</label>
+            </div>
+            <div class="multi-select-option">
+              <input type="checkbox" value="RESC Shell" id="st_resc">
+              <label for="st_resc">RESC Shell</label>
+            </div>
+          </div>
+        </div>
+        <div class="multi-select-info">Each selected technology adds 100 hours to the budget</div>
+      </div>
+      <div class="field">
+        <label>Downtime Technology *</label>
+        <select id="downtimeTech">
+          <option value="">Select...</option>
+          <option>No</option>
+          <option selected>Yes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label style="margin-top:8px;">
+          <input type="checkbox" id="tdRequired" checked>
+          Technical Downtime Required
+        </label>
+      </div>
+    </div>
+    <h3>Special Instructions & Contingency Guidelines</h3>
+    <div class="special-instructions">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:40px;">#</th>
+            <th>Instruction</th>
+            <th style="width:100px;text-align:center;">Contingency<br>(Days)</th>
+            <th style="width:80px;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="instructionsTable">
+          <tr class="instruction-item" data-id="data-volume" data-days="2">
+            <td>1</td>
+            <td><strong>Data Volume and Database Size</strong><br><small>For every TB over 5TB baseline, add 1-2 days contingency for testing and go-live phases.</small></td>
+            <td class="center"><span class="pill">2 days</span></td>
+            <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+          </tr>
+          <tr class="instruction-item" data-id="transformation" data-days="3">
+            <td>2</td>
+            <td><strong>Transformation Complexity</strong><br><small>Add 15-20% contingency to Design/Build phases for complex transformations.</small></td>
+            <td class="center"><span class="pill">3 days</span></td>
+            <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+          </tr>
+          <tr class="instruction-item" data-id="custom-objects" data-days="10">
+            <td>3</td>
+            <td><strong>Custom Objects Discovery</strong><br><small>Add 5-10 days discovery buffer for custom object dependencies.</small></td>
+            <td class="center"><span class="pill">10 days</span></td>
+            <td class="center"><button class="btn small danger instruction-remove</button>Remove</button></td>
+          </tr>
+          <tr class="instruction-item" data-id="decision-making" data-days="3">
+            <td>4</td>
+            <td><strong>Decision-Making Buffer</strong><br><small>Add 2-3 days for customer acceptance milestones.</small></td>
+            <td class="center"><span class="pill">3 days</span></td>
+            <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+          </tr>
+          <tr class="instruction-item" data-id="staff-availability" data-days="5">
+            <td>5</td>
+            <td><strong>Staff & System Availability</strong><br><small>Add 5 days startup buffer for access and availability.</small></td>
+            <td class="center"><span class="pill">5 days</span></td>
+            <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Risks, Issues & Special Instructions</h3>
+    <div>
+      <table class="table" id="riskTable">
+        <thead>
+          <tr>
+            <th style="width:60px;text-align:center;">#</th>
+            <th>Description</th>
+            <th style="width:120px;text-align:center;">Contingency<br>(Days)</th>
+            <th style="width:80px;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="btnbar" style="justify-content:flex-start;">
+        <button class="btn small" id="addRiskBtn">+ Add Risk/Issue</button>
+        <span class="small">Contingency days are converted to hours (8h/day) and added to the budget.</span>
+      </div>
+    </div>
+    <div class="btnbar">
+      <button class="btn primary" id="calcBtn">Calculate Budget</button>
+    </div>
+    <div class="result">
+      <span class="small">Total Budget Hours:</span>
+      <span class="value" id="budgetHours">—</span>
+      <span class="small" id="durationInfo"></span>
+    </div>
+    <div class="btnbar" style="justify-content:flex-end;">
+      <button class="btn primary" id="goStep2Btn" disabled>Next: Allocate Across Phases →</button>
+    </div>
+  </div>
+
+  <div class="panel right" id="modelPanel">
+    <h2>Model Settings</h2>
+    <div class="small">These coefficients control how the budget is calculated.</div>
+    <div class="field" style="margin-top:16px;">
+      <label>Base Hours per Month</label>
+      <input type="number" id="coefBasePerMonth" min="0" step="1" value="200">
+      <div class="small">Base allocation per project month</div>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="field">
+        <label>Hours per SAP Module</label>
+        <input type="number" id="coefPerModule" min="0" step="1" value="20">
+        <div class="small">Per module complexity</div>
+      </div>
+      <div class="field">
+        <label>Hours per TB</label>
+        <input type="number" id="coefPerTb" min="0" step="1" value="10">
+        <div class="small">Data volume factor</div>
+      </div>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="field">
+        <label>Risk Multiplier</label>
+        <input type="number" id="coefRisk" min="0" step="0.05" value="1.00">
+        <div class="small">Risk adjustment</div>
+      </div>
+      <div class="field">
+        <label>Overhead (%)</label>
+        <input type="number" id="coefOverheadPct" min="0" step="1" value="15">
+        <div class="small">PM overhead</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Customer Maturity Multiplier</label>
+      <input type="number" id="coefMaturity" min="0" step="0.05" value="1.00">
+      <div class="small">Customer readiness factor</div>
+    </div>
+    <div class="formula-box">
+      <strong style="font-size:13px;">Calculation Formula:</strong>
+      <div class="small" style="margin-top:8px;line-height:1.6;">
+        <strong>Base =</strong> (Months × 200) + (Modules × 20) + (TB × 10)<br>
+        <strong>Tech =</strong> Support Technologies × 100<br>
+        <strong>Adjusted =</strong> (Base + Tech) × Risk × (1 + Overhead%) × Maturity<br>
+        <strong>Total =</strong> Adjusted + (Contingency Days × 8)
+      </div>
+    </div>
+  </div>
+
+  <div class="panel left hidden" id="panelStep2" style="max-width:1200px;">
+    <h2>Step 2 · Allocate Budget Across Phases</h2>
+    <div class="small">Distribute hours across phases. Percentages must sum to 100%.</div>
+    <table class="table" id="phaseTable">
+      <thead>
+        <tr>
+          <th style="width:80px;text-align:center;">Sequence</th>
+          <th style="width:100px;text-align:center;">Include</th>
+          <th style="width:200px;">Phase Name</th>
+          <th style="width:120px;text-align:center;">% of Total</th>
+          <th style="width:80px;text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="btnbar" style="justify-content:space-between;">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn small" id="addResourceBtn">+ Add Resource</button>
+        <span class="small">Total allocation will be calculated automatically</span>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <h3>Resource Allocation Timeline 
+        <label style="font-size:12px;margin-left:20px;font-weight:normal;">
+          <input type="checkbox" id="displayHoursToggle">
+          Display hrs
+        </label>
+      </h3>
+      <div id="resourceTimeline" class="timeline-container hidden"></div>
+    </div>
+    <div style="margin-top:20px;">
+      <h3>Resource Allocation Summary</h3>
+      <div id="resourcePreview" class="phase-preview">No resources added yet. Add resources above to see allocation details.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Configuration
+const APP_VERSION = '2.0.0';
+const DEFAULT_PHASES = [
+  { name: 'Project Setup', percentage: 5, included: true },
+  { name: 'Analysis', percentage: 10, included: true },
+  { name: 'Design', percentage: 15, included: true },
+  { name: 'Implementation', percentage: 30, included: true },
+  { name: 'Test', percentage: 25, included: true },
+  { name: 'Go-Live', percentage: 8, included: true },
+  { name: 'Hypercare', percentage: 5, included: true },
+  { name: 'Review', percentage: 2, included: true }
+];
+const RESOURCE_TYPES = ['Project Manager','Technical Architect','Logistics Consultant','Finance Consultant','Service Consultant','SNP Validate Consultant','TDO Consultant','NZD Consultant','Technical Consultant','Technical Lead'];
+const RESOURCE_WEIGHTINGS = {'Full-Time': 160,'Part-Time': 80,'Enablement': 30,'Light Touch': 20,'Shadow': 10};
+const DISTRIBUTION_PATTERNS = ['Even','Front Load','Back Load','Decline','Increase'];
+const PHASE_COLORS = ['#4CAF50','#2196F3','#FF9800','#9C27B0','#F44336','#00BCD4','#FFC107','#795548'];
+
+// Global State
+const AppState = {
+  currentStep: 1,
+  budgetCalculated: false,
+  totalBudgetHours: 0,
+  phases: [],
+  resources: [],
+  customRisks: [],
+  supportTechnologies: [],
+  testSubphases: []
+};
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('SNP Migration Planner v' + APP_VERSION + ' - Loading...');
+  try {
+    initializeApp();
+    console.log('✓ App loaded successfully');
+  } catch(e) {
+    console.error('❌ Init error:', e);
+    alert('Error loading application. Please refresh the page.');
+  }
+});
+
+function initializeApp() {
+  setupEventListeners();
+  initializePhases();
+  updateUI();
+}
+
+function setupEventListeners() {
+  document.getElementById('stepChip1').addEventListener('click', function(){switchToStep(1);});
+  document.getElementById('stepChip2').addEventListener('click', function(){switchToStep(2);});
+  document.getElementById('stepChip3').addEventListener('click', function(){switchToStep(3);});
+  document.getElementById('calcBtn').addEventListener('click', calculateBudget);
+  document.getElementById('goStep2Btn').addEventListener('click', function(){switchToStep(2);});
+  setupSupportTechMultiSelect();
+  document.querySelectorAll('.instruction-remove').forEach(function(btn){
+    btn.addEventListener('click', removeInstruction);
+  });
+  document.getElementById('addRiskBtn').addEventListener('click', addCustomRisk);
+  document.getElementById('addPhaseBtn').addEventListener('click', addPhase);
+  document.getElementById('genPlanBtn').addEventListener('click', generatePlan);
+  document.getElementById('toStep3Btn').addEventListener('click', function(){switchToStep(3);});
+  document.getElementById('addResourceBtn').addEventListener('click', addResource);
+  document.getElementById('displayHoursToggle').addEventListener('change', regenerateResourceTimeline);
+  ['coefBasePerMonth','coefPerModule','coefPerTb','coefRisk','coefOverheadPct','coefMaturity'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', function(){
+      if(AppState.budgetCalculated){calculateBudget();}
+    });
+  });
+}
+
+function setupSupportTechMultiSelect() {
+  const display = document.getElementById('supportTechDisplay');
+  const dropdown = document.getElementById('supportTechDropdown');
+  const container = document.getElementById('supportTechContainer');
+  display.addEventListener('click', function(e){
+    e.stopPropagation();
+    dropdown.classList.toggle('hidden');
+  });
+  document.addEventListener('click', function(e){
+    if(!container.contains(e.target)){
+      dropdown.classList.add('hidden');
+    }
+  });
+  dropdown.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox){
+    checkbox.addEventListener('change', updateSupportTechDisplay);
+  });
+  dropdown.addEventListener('click', function(e){e.stopPropagation();});
+}
+
+function updateSupportTechDisplay() {
+  const display = document.getElementById('supportTechDisplay');
+  const checkboxes = document.querySelectorAll('#supportTechDropdown input[type="checkbox"]:checked');
+  AppState.supportTechnologies = Array.from(checkboxes).map(function(cb){return cb.value;});
+  display.innerHTML = '';
+  if(AppState.supportTechnologies.length === 0){
+    display.innerHTML = '<span class="small">Click to select technologies...</span>';
+  } else {
+    AppState.supportTechnologies.forEach(function(tech){
+      const tag = document.createElement('span');
+      tag.className = 'multi-select-tag';
+      tag.innerHTML = tech + ' <span class="remove" onclick="removeSupportTech(\'' + tech + '\')">×</span>';
+      display.appendChild(tag);
+    });
+  }
+}
+
+window.removeSupportTech = function(tech) {
+  const checkbox = document.querySelector('#supportTechDropdown input[value="' + tech + '"]');
+  if(checkbox){
+    checkbox.checked = false;
+    updateSupportTechDisplay();
+  }
+};
+
+function switchToStep(step) {
+  if(step === 2 && !AppState.budgetCalculated){
+    alert('Please calculate the budget first before proceeding to Phase allocation.');
+    return;
+  }
+  if(step === 3 && AppState.phases.length === 0){
+    alert('Please generate the phase plan first before proceeding to Resource allocation.');
+    return;
+  }
+  AppState.currentStep = step;
+  const titles = {1:'Step 1 · Create Budget Hours',2:'Step 2 · Allocate Across Phases',3:'Step 3 · Allocate Resources'};
+  document.getElementById('headerTitle').textContent = titles[step];
+  document.querySelectorAll('.chip').forEach(function(chip){chip.classList.remove('active');});
+  document.getElementById('stepChip' + step).classList.add('active');
+  document.getElementById('panelStep1').classList.toggle('hidden', step !== 1);
+  document.getElementById('panelStep2').classList.toggle('hidden', step !== 2);
+  document.getElementById('panelStep3').classList.toggle('hidden', step !== 3);
+  document.getElementById('modelPanel').classList.toggle('hidden', step !== 1);
+  document.getElementById('budgetBar').classList.toggle('hidden', step === 1);
+  if(step === 3){updateAdjustedBudget();}
+  updateUI();
+}
+
+function calculateBudget() {
+  try {
+    if(!validateStep1Inputs()){return;}
+    const startDate = new Date(document.getElementById('startDate').value);
+    const endDate = new Date(document.getElementById('endDate').value);
+    const moduleCount = parseInt(document.getElementById('moduleCount').value) || 0;
+    const dbSizeTb = parseFloat(document.getElementById('dbSizeTb').value) || 0;
+    const customObjects = document.querySelector('input[name="customObjects"]:checked') ? document.querySelector('input[name="customObjects"]:checked').value === 'Yes' : false;
+    const basePerMonth = parseFloat(document.getElementById('coefBasePerMonth').value) || 200;
+    const perModule = parseFloat(document.getElementById('coefPerModule').value) || 20;
+    const perTb = parseFloat(document.getElementById('coefPerTb').value) || 10;
+    const riskMultiplier = parseFloat(document.getElementById('coefRisk').value) || 1.0;
+    const overheadPct = parseFloat(document.getElementById('coefOverheadPct').value) || 15;
+    const maturityMultiplier = parseFloat(document.getElementById('coefMaturity').value) || 1.0;
+    const timeDiff = endDate.getTime() - startDate.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    const monthsDiff = Math.ceil(daysDiff / 30.44);
+    const baseHours = (monthsDiff * basePerMonth) + (moduleCount * perModule) + (dbSizeTb * perTb);
+    const techHours = AppState.supportTechnologies.length * 100;
+    const adjustedHours = (baseHours + techHours) * riskMultiplier * (1 + overheadPct/100) * maturityMultiplier;
+    let contingencyHours = 0;
+    document.querySelectorAll('.instruction-item:not(.removed)').forEach(function(item){
+      const days = parseInt(item.dataset.days) || 0;
+      contingencyHours += days * 8;
+    });
+    AppState.customRisks.forEach(function(risk){
+      contingencyHours += risk.days * 8;
+    });
+    const customObjectsBuffer = customObjects ? 80 : 0;
+    const totalHours = Math.round(adjustedHours + contingencyHours + customObjectsBuffer);
+    AppState.totalBudgetHours = totalHours;
+    AppState.budgetCalculated = true;
+    document.getElementById('budgetHours').textContent = totalHours.toLocaleString();
+    document.getElementById('budgetHoursTop').textContent = totalHours.toLocaleString();
+    document.getElementById('durationInfo').textContent = '(' + monthsDiff + ' months, ' + daysDiff + ' days)';
+    document.getElementById('durationInfoTop').textContent = monthsDiff + ' months project';
+    document.getElementById('goStep2Btn').disabled = false;
+  } catch(error) {
+    console.error('Budget calculation error:', error);
+    alert('Error calculating budget. Please check your inputs.');
+  }
+}
+
+function validateStep1Inputs() {
+  const required = ['customerName','startDate','endDate','srcApp','srcDb','moduleCount','dbSizeTb','migrationType','coreTech','downtimeTech'];
+  for(var i = 0; i < required.length; i++){
+    const field = required[i];
+    const element = document.getElementById(field);
+    if(!element.value.trim()){
+      alert('Please fill in the required field: ' + field);
+      element.focus();
+      return false;
+    }
+  }
+  const startDate = new Date(document.getElementById('startDate').value);
+  const endDate = new Date(document.getElementById('endDate').value);
+  if(endDate <= startDate){
+    alert('End date must be after start date');
+    return false;
+  }
+  return true;
+}
+
+function removeInstruction(event) {
+  const row = event.target.closest('.instruction-item');
+  row.classList.add('removed');
+  if(AppState.budgetCalculated){calculateBudget();}
+}
+
+function addCustomRisk() {
+  const description = prompt('Enter risk/issue description:');
+  if(!description){return;}
+  const days = parseInt(prompt('Enter contingency days (1-30):') || '0');
+  if(days < 1 || days > 30){
+    alert('Please enter a valid number of days between 1 and 30');
+    return;
+  }
+  const risk = {id: Date.now(), description: description, days: days};
+  AppState.customRisks.push(risk);
+  const tbody = document.querySelector('#riskTable tbody');
+  const row = document.createElement('tr');
+  row.innerHTML = '<td class="center">' + AppState.customRisks.length + '</td><td>' + description + '</td><td class="center"><span class="pill">' + days + ' days</span></td><td class="center"><button class="btn small danger" onclick="removeCustomRisk(' + risk.id + ')">Remove</button></td>';
+  tbody.appendChild(row);
+  if(AppState.budgetCalculated){calculateBudget();}
+}
+
+window.removeCustomRisk = function(id) {
+  AppState.customRisks = AppState.customRisks.filter(function(risk){return risk.id !== id;});
+  const tbody = document.querySelector('#riskTable tbody');
+  tbody.innerHTML = '';
+  AppState.customRisks.forEach(function(risk, index){
+    const row = document.createElement('tr');
+    row.innerHTML = '<td class="center">' + (index + 1) + '</td><td>' + risk.description + '</td><td class="center"><span class="pill">' + risk.days + ' days</span></td><td class="center"><button class="btn small danger" onclick="removeCustomRisk(' + risk.id + ')">Remove</button></td>';
+    tbody.appendChild(row);
+  });
+  if(AppState.budgetCalculated){calculateBudget();}
+};
+
+function initializePhases() {
+  AppState.phases = JSON.parse(JSON.stringify(DEFAULT_PHASES));
+  renderPhaseTable();
+}
+
+function renderPhaseTable() {
+  const tbody = document.querySelector('#phaseTable tbody');
+  tbody.innerHTML = '';
+  AppState.phases.forEach(function(phase, index){
+    const row = document.createElement('tr');
+    row.innerHTML = '<td class="center">' + (index + 1) + '</td><td class="center"><input type="checkbox" ' + (phase.included !== false ? 'checked' : '') + ' onchange="togglePhase(' + index + ')"></td><td><input type="text" value="' + phase.name + '" onchange="updatePhaseName(' + index + ', this.value)"></td><td class="center"><input type="number" min="0" max="100" step="1" value="' + phase.percentage + '" onchange="updatePhasePercentage(' + index + ', this.value)" style="width:80px;text-align:center;"></td><td class="center"><button class="btn small danger" onclick="removePhase(' + index + ')">Remove</button></td>';
+    tbody.appendChild(row);
+  });
+  updatePhaseSum();
+}
+
+window.togglePhase = function(index) {
+  AppState.phases[index].included = event.target.checked;
+  updatePhaseSum();
+};
+
+window.updatePhaseName = function(index, name) {
+  AppState.phases[index].name = name;
+};
+
+window.updatePhasePercentage = function(index, percentage) {
+  AppState.phases[index].percentage = parseInt(percentage) || 0;
+  updatePhaseSum();
+};
+
+function updatePhaseSum() {
+  const sum = AppState.phases.filter(function(phase){return phase.included !== false;}).reduce(function(total, phase){return total + phase.percentage;}, 0);
+  document.getElementById('phasePctSum').textContent = sum;
+  const statusElement = document.getElementById('phaseSumStatus');
+  const genPlanBtn = document.getElementById('genPlanBtn');
+  const toStep3Btn = document.getElementById('toStep3Btn');
+  if(sum === 100){
+    statusElement.innerHTML = '<span class="success">✓ Perfect</span>';
+    genPlanBtn.disabled = false;
+  } else if(sum < 100){
+    statusElement.innerHTML = '<span class="warning">⚠ Under 100%</span>';
+    genPlanBtn.disabled = true;
+    toStep3Btn.disabled = true;
+  } else {
+    statusElement.innerHTML = '<span class="error">✗ Over 100%</span>';
+    genPlanBtn.disabled = true;
+    toStep3Btn.disabled = true;
+  }
+}
+
+function addPhase() {
+  const phase = {name: 'New Phase', percentage: 0, included: true};
+  AppState.phases.push(phase);
+  renderPhaseTable();
+}
+
+window.removePhase = function(index) {
+  if(confirm('Are you sure you want to remove this phase?')){
+    AppState.phases.splice(index, 1);
+    renderPhaseTable();
+  }
+};
+
+function generatePlan() {
+  if(!AppState.budgetCalculated){
+    alert('Please calculate budget first');
+    return;
+  }
+  const activePhases = AppState.phases.filter(function(phase){return phase.included !== false;});
+  const totalHours = AppState.totalBudgetHours;
+  const phaseData = activePhases.map(function(phase){
+    const hours = Math.round((phase.percentage / 100) * totalHours);
+    const weeks = Math.max(1, Math.ceil(hours / 40));
+    return {name: phase.name, percentage: phase.percentage, hours: hours, weeks: weeks};
+  });
+  generatePhasePreview(phaseData);
+  generateTimeline(phaseData);
+  document.getElementById('toStep3Btn').disabled = false;
+}
+
+function generatePhasePreview(phaseData) {
+  const preview = document.getElementById('phasePreview');
+  let html = '<table class="table"><thead><tr><th>Phase</th><th style="text-align:center;">Percentage</th><th style="text-align:center;">Hours</th><th style="text-align:center;">Weeks</th></tr></thead><tbody>';
+  phaseData.forEach(function(phase){
+    html += '<tr><td><strong>' + phase.name + '</strong></td><td style="text-align:center;">' + phase.percentage + '%</td><td style="text-align:center;">' + phase.hours.toLocaleString() + '</td><td style="text-align:center;">' + phase.weeks + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  preview.innerHTML = html;
+}
+
+function generateTimeline(phaseData) {
+  const container = document.getElementById('timelineContainer');
+  const startDate = new Date(document.getElementById('startDate').value);
+  const totalWeeks = phaseData.reduce(function(sum, phase){return sum + phase.weeks;}, 0);
+  const months = [];
+  let currentDate = new Date(startDate);
+  let weekCounter = 1;
+  for(var w = 0; w < totalWeeks; w++){
+    const monthKey = currentDate.getFullYear() + '-' + currentDate.getMonth();
+    const monthName = currentDate.toLocaleDateString('en-US', {month: 'short', year: '2-digit'});
+    let month = months.find(function(m){return m.key === monthKey;});
+    if(!month){
+      month = {key: monthKey, name: monthName, weeks: []};
+      months.push(month);
+    }
+    month.weeks.push({number: weekCounter, date: new Date(currentDate)});
+    currentDate.setDate(currentDate.getDate() + 7);
+    weekCounter++;
+  }
+  let html = '<table class="timeline-table"><thead><tr><th class="phase-label">Phase</th>';
+  months.forEach(function(month, monthIndex){
+    html += '<th colspan="' + month.weeks.length + '" class="month-header">M' + (monthIndex + 1) + ' - ' + month.name + '</th>';
+  });
+  html += '</tr><tr><th class="phase-label">Week</th>';
+  months.forEach(function(month){
+    month.weeks.forEach(function(week){
+      html += '<th>W' + week.number + '</th>';
+    });
+  });
+  html += '</tr></thead><tbody>';
+  let currentWeek = 1;
+  phaseData.forEach(function(phase, phaseIndex){
+    html += '<tr><td class="phase-label">' + phase.name + '</td>';
+    for(var w = 1; w <= totalWeeks; w++){
+      if(w >= currentWeek && w < currentWeek + phase.weeks){
+        html += '<td><div class="timeline-block phase-color-' + (phaseIndex % 8) + '" title="' + phase.name + ': ' + phase.hours + ' hours"></div></td>';
+      } else {
+        html += '<td></td>';
+      }
+    }
+    html += '</tr>';
+    currentWeek += phase.weeks;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+  container.classList.remove('hidden');
+}
+
+function addResource() {
+  const resource = {id: Date.now(), type: 'Project Manager', weighting: 'Full-Time', startMonth: 'M1', distribution: 'Even'};
+  AppState.resources.push(resource);
+  renderResourceTable();
+}
+
+function renderResourceTable() {
+  const tbody = document.querySelector('#resTable tbody');
+  tbody.innerHTML = '';
+  AppState.resources.forEach(function(resource, index){
+    const row = document.createElement('tr');
+    let typeOptions = '';
+    RESOURCE_TYPES.forEach(function(type){
+      typeOptions += '<option value="' + type + '" ' + (resource.type === type ? 'selected' : '') + '>' + type + '</option>';
+    });
+    let weightOptions = '';
+    for(var key in RESOURCE_WEIGHTINGS){
+      weightOptions += '<option value="' + key + '" ' + (resource.weighting === key ? 'selected' : '') + '>' + key + ' (' + RESOURCE_WEIGHTINGS[key] + 'h/m)</option>';
+    }
+    let monthOptions = '';
+    for(var i = 1; i <= 12; i++){
+      const monthValue = 'M' + i;
+      monthOptions += '<option value="' + monthValue + '" ' + (resource.startMonth === monthValue ? 'selected' : '') + '>' + monthValue + '</option>';
+    }
+    let distOptions = '';
+    DISTRIBUTION_PATTERNS.forEach(function(pattern){
+      distOptions += '<option value="' + pattern + '" ' + (resource.distribution === pattern ? 'selected' : '') + '>' + pattern + '</option>';
+    });
+    row.innerHTML = '<td class="center">' + (index + 1) + '</td><td><select onchange="updateResourceType(' + resource.id + ', this.value)">' + typeOptions + '</select></td><td><select onchange="updateResourceWeighting(' + resource.id + ', this.value)">' + weightOptions + '</select></td><td><select onchange="updateResourceStartMonth(' + resource.id + ', this.value)">' + monthOptions + '</select></td><td><select onchange="updateResourceDistribution(' + resource.id + ', this.value)">' + distOptions + '</select></td><td class="center"><button class="btn small danger" onclick="removeResource(' + resource.id + ')">Remove</button></td>';
+    tbody.appendChild(row);
+  });
+  generateResourcePreview();
+}
+
+window.updateResourceType = function(id, type) {
+  const resource = AppState.resources.find(function(r){return r.id === id;});
+  if(resource){resource.type = type;}
+  generateResourcePreview();
+};
+
+window.updateResourceWeighting = function(id, weighting) {
+  const resource = AppState.resources.find(function(r){return r.id === id;});
+  if(resource){resource.weighting = weighting;}
+  generateResourcePreview();
+};
+
+window.updateResourceStartMonth = function(id, startMonth) {
+  const resource = AppState.resources.find(function(r){return r.id === id;});
+  if(resource){resource.startMonth = startMonth;}
+  generateResourcePreview();
+};
+
+window.updateResourceDistribution = function(id, distribution) {
+  const resource = AppState.resources.find(function(r){return r.id === id;});
+  if(resource){resource.distribution = distribution;}
+  generateResourcePreview();
+};
+
+window.removeResource = function(id) {
+  if(confirm('Are you sure you want to remove this resource?')){
+    AppState.resources = AppState.resources.filter(function(r){return r.id !== id;});
+    renderResourceTable();
+  }
+};
+
+function generateResourcePreview() {
+  const preview = document.getElementById('resourcePreview');
+  const timeline = document.getElementById('resourceTimeline');
+  if(AppState.resources.length === 0){
+    preview.innerHTML = 'No resources added yet. Add resources above to see allocation details.';
+    timeline.classList.add('hidden');
+    updateAdjustedBudget();
+    return;
+  }
+  const startDate = new Date(document.getElementById('startDate').value);
+  const endDate = new Date(document.getElementById('endDate').value);
+  const monthsDiff = Math.ceil((endDate - startDate) / (1000 * 3600 * 24 * 30.44));
+  let totalResourceHours = 0;
+  const resourceData = AppState.resources.map(function(resource){
+    const monthlyHours = RESOURCE_WEIGHTINGS[resource.weighting] || 160;
+    const totalHours = monthlyHours * monthsDiff;
+    totalResourceHours += totalHours;
+    return {type: resource.type, weighting: resource.weighting, monthlyHours: monthlyHours, totalHours: totalHours, distribution: resource.distribution};
+  });
+  let html = '<table class="table"><thead><tr><th>Resource Type</th><th>Weighting</th><th>Monthly Hours</th><th>Total Hours</th><th>Distribution</th></tr></thead><tbody>';
+  resourceData.forEach(function(resource){
+    html += '<tr><td>' + resource.type + '</td><td>' + resource.weighting + '</td><td>' + resource.monthlyHours + '</td><td>' + resource.totalHours.toLocaleString() + '</td><td>' + resource.distribution + '</td></tr>';
+  });
+  html += '</tbody></table><div style="margin-top:10px; font-weight:bold;">Total Resource Hours: ' + totalResourceHours.toLocaleString() + ' hours</div>';
+  preview.innerHTML = html;
+  generateResourceTimeline(resourceData);
+  updateAdjustedBudget();
+}
+
+function generateResourceTimeline(resourceData) {
+  const container = document.getElementById('resourceTimeline');
+  const startDate = new Date(document.getElementById('startDate').value);
+  const endDate = new Date(document.getElementById('endDate').value);
+  const displayHours = document.getElementById('displayHoursToggle').checked;
+  const totalWeeks = Math.ceil((endDate - startDate) / (1000 * 3600 * 24 * 7));
+  const months = [];
+  let currentDate = new Date(startDate);
+  let weekCounter = 1;
+  for(var w = 0; w < totalWeeks; w++){
+    const monthKey = currentDate.getFullYear() + '-' + currentDate.getMonth();
+    const monthName = currentDate.toLocaleDateString('en-US', {month: 'short', year: '2-digit'});
+    let month = months.find(function(m){return m.key === monthKey;});
+    if(!month){
+      month = {key: monthKey, name: monthName, weeks: []};
+      months.push(month);
+    }
+    month.weeks.push({number: weekCounter, date: new Date(currentDate)});
+    currentDate.setDate(currentDate.getDate() + 7);
+    weekCounter++;
+  }
+  let html = '<table class="timeline-table"><thead><tr><th class="phase-label">Resource</th>';
+  months.forEach(function(month, monthIndex){
+    html += '<th colspan="' + month.weeks.length + '" class="month-header">M' + (monthIndex + 1) + ' - ' + month.name + '</th>';
+  });
+  html += '</tr><tr><th class="phase-label">Week</th>';
+  months.forEach(function(month){
+    month.weeks.forEach(function(week){
+      html += '<th>W' + week.number + '</th>';
+    });
+  });
+  html += '</tr></thead><tbody>';
+  resourceData.forEach(function(resource, index){
+    html += '<tr><td class="phase-label">' + resource.type + '<br><small>' + resource.weighting + '</small></td>';
+    for(var w = 1; w <= totalWeeks; w++){
+      const opacity = 0.85;
+      let weeklyHours = '';
+      if(displayHours){
+        const baseWeeklyHours = resource.monthlyHours / 4.33;
+        const actualHours = Math.round(baseWeeklyHours);
+        weeklyHours = actualHours;
+      }
+      html += '<td><div class="timeline-block phase-color-' + (index % 8) + '" style="opacity: ' + opacity + ';' + (displayHours ? 'font-size:10px;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;' : '') + '" title="' + resource.type + ': ' + resource.weighting + '">' + weeklyHours + '</div></td>';
+    }
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+  container.classList.remove('hidden');
+}
+
+function regenerateResourceTimeline() {
+  generateResourcePreview();
+}
+
+function updateAdjustedBudget() {
+  const startDate = new Date(document.getElementById('startDate').value);
+  const endDate = new Date(document.getElementById('endDate').value);
+  const monthsDiff = Math.ceil((endDate - startDate) / (1000 * 3600 * 24 * 30.44));
+  let totalResourceHours = 0;
+  AppState.resources.forEach(function(resource){
+    const monthlyHours = RESOURCE_WEIGHTINGS[resource.weighting] || 160;
+    totalResourceHours += monthlyHours * monthsDiff;
+  });
+  const adjustedBudget = Math.max(0, AppState.totalBudgetHours - totalResourceHours);
+  document.getElementById('adjustedBudget').textContent = adjustedBudget.toLocaleString();
+  document.getElementById('allocationInfo').textContent = '(' + AppState.totalBudgetHours.toLocaleString() + ' - ' + totalResourceHours.toLocaleString() + ' allocated)';
+}
+
+function updateUI() {
+  console.log('UI updated');
+}
+
+console.log('✓ All functions loaded');
+</script>
+</body>
+</html> style="display:flex;gap:12px;align-items:center;">
+        <button class="btn small" id="addPhaseBtn">+ Add Phase</button>
+        <span class="small">Sum: <strong id="phasePctSum">0</strong>%</span>
+        <span class="small" id="phaseSumStatus"></span>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <h3>Preview: Calculated Phase Hours & Timeline</h3>
+      <div id="phasePreview" class="phase-preview">No plan generated yet. Click "Generate Plan" after setting phase percentages.</div>
+      <div id="timelineContainer" class="timeline-container hidden"></div>
+      <div class="btnbar">
+        <button class="btn primary" id="genPlanBtn" disabled>Generate Plan</button>
+        <button class="btn primary" id="toStep3Btn" disabled>Next: Allocate Resources →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel left hidden" id="panelStep3" style="max-width:1200px;">
+    <h2>Step 3 · Allocate Budget Across Resources</h2>
+    <div class="small">Define resources and their allocation. Full-Time = 160h/month, Part-Time = 80h/month</div>
+    <div class="result" style="margin-bottom:20px;">
+      <span class="small">Adjusted Budget Hours:</span>
+      <span class="value" id="adjustedBudget">—</span>
+      <span class="small" id="allocationInfo"></span>
+    </div>
+    <table class="table" id="resTable">
+      <thead>
+        <tr>
+          <th style="width:60px;text-align:center;">#</th>
+          <th>Resource Type</th>
+          <th style="width:130px;">Weighting</th>
+          <th style="width:100px;">Start Month</th>
+          <th style="width:130px;">Distribution</th>
+          <th style="width:80px;text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="btnbar" style="justify-content:space-between;">
+      <div
