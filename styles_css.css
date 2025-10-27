@@ -1,0 +1,733 @@
+/* ==================== CSS VARIABLES ==================== */
+:root {
+  --sap-shell-bg: #f7f7f7;
+  --sap-panel: #ffffff;
+  --sap-accent: #0a6ed1;
+  --sap-accent-2: #0854a0;
+  --sap-text: #222;
+  --sap-muted: #6a6d70;
+  --sap-border: #d9d9d9;
+  --sap-success: #107e3e;
+  --sap-warning: #e9730c;
+  --sap-error: #bb0000;
+  --radius: 8px;
+  --gap: 12px;
+}
+
+/* ==================== RESET & BASE STYLES ==================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--sap-shell-bg);
+  color: var(--sap-text);
+  font: 14px/1.4 "72", "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ==================== APP HEADER ==================== */
+.app-header {
+  background: linear-gradient(180deg, #0b74de 0%, #095cab 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(9, 92, 171, 0.3);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand svg {
+  height: 28px;
+  width: auto;
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.chip.active {
+  background: #fff;
+  color: #0a6ed1;
+  border-color: #fff;
+  font-weight: 600;
+}
+
+/* ==================== BUDGET DISPLAY BAR ==================== */
+.budget-display {
+  background: linear-gradient(135deg, #0a6ed1 0%, #0854a0 100%);
+  color: #fff;
+  padding: 12px 20px;
+  margin: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  box-shadow: 0 2px 8px rgba(8, 84, 160, 0.2);
+}
+
+.budget-display.hidden {
+  display: none;
+}
+
+.budget-display .label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.budget-display .value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* ==================== CONTENT LAYOUT ==================== */
+.content {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  align-items: flex-start;
+}
+
+.panel {
+  background: var(--sap-panel);
+  border: 1px solid var(--sap-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.left {
+  flex: 1;
+  min-width: 600px;
+}
+
+.right {
+  width: 380px;
+  position: sticky;
+  top: 12px;
+  align-self: flex-start;
+}
+
+/* ==================== TYPOGRAPHY ==================== */
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+h2 {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--sap-text);
+}
+
+h3 {
+  margin: 20px 0 10px 0;
+  font-size: 13px;
+  color: var(--sap-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* ==================== FORM ELEMENTS ==================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.full-width {
+  grid-column: 1/-1;
+}
+
+label {
+  font-size: 12px;
+  color: var(--sap-muted);
+  font-weight: 500;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  padding: 9px 12px;
+  border: 1px solid var(--sap-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--sap-text);
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--sap-accent);
+  box-shadow: 0 0 0 3px rgba(10, 110, 209, 0.1);
+}
+
+input[type="number"] {
+  text-align: right;
+}
+
+textarea {
+  min-height: 70px;
+  resize: vertical;
+  width: 100%;
+  font-family: inherit;
+}
+
+.radio-group {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--sap-text);
+}
+
+/* ==================== BUTTONS ==================== */
+.btnbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn {
+  padding: 9px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--sap-border);
+  background: #fff;
+  color: var(--sap-text);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background: #f5f5f5;
+  border-color: var(--sap-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn.primary {
+  background: var(--sap-accent);
+  color: #fff;
+  border-color: var(--sap-accent-2);
+}
+
+.btn.primary:hover {
+  background: var(--sap-accent-2);
+}
+
+.btn.small {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.btn.danger {
+  background: #fff;
+  color: var(--sap-error);
+  border-color: var(--sap-error);
+}
+
+.btn.danger:hover {
+  background: #fee;
+  color: var(--sap-error);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==================== RESULT DISPLAY ==================== */
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--sap-accent);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
+  margin-top: 16px;
+}
+
+.result .value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sap-accent-2);
+}
+
+/* ==================== TABLES ==================== */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--sap-border);
+  border-right: 1px solid var(--sap-border);
+  padding: 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: none;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table th {
+  background: linear-gradient(180deg, #f8fafb 0%, #f2f5f7 100%);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--sap-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  background: #fff;
+  font-size: 14px;
+}
+
+.table tbody tr:hover td {
+  background: #f8fafb;
+}
+
+.table td.center,
+.table th.center {
+  text-align: center;
+}
+
+/* ==================== MULTI-SELECT ==================== */
+.multi-select {
+  position: relative;
+}
+
+.multi-select-display {
+  padding: 9px 12px;
+  border: 1px solid var(--sap-border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  transition: border-color 0.2s;
+}
+
+.multi-select-display:hover {
+  border-color: var(--sap-accent);
+}
+
+.multi-select-tag {
+  background: #e3f2fd;
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: #0854a0;
+}
+
+.multi-select-tag .remove {
+  cursor: pointer;
+  color: #666;
+  font-weight: bold;
+}
+
+.multi-select-tag .remove:hover {
+  color: #bb0000;
+}
+
+.multi-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--sap-border);
+  border-radius: 6px;
+  margin-top: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.multi-select-option {
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+
+.multi-select-option:hover {
+  background: #f0f7ff;
+}
+
+.multi-select-option input[type="checkbox"] {
+  margin: 0;
+}
+
+.multi-select-info {
+  font-size: 11px;
+  color: var(--sap-warning);
+  margin-top: 4px;
+}
+
+/* ==================== SPECIAL SECTIONS ==================== */
+.special-instructions {
+  background: #f8fafb;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.instruction-item.removed {
+  display: none;
+}
+
+.formula-box {
+  margin-top: 16px;
+  padding: 14px;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
+  border-radius: 8px;
+  border: 1px solid #cce0f5;
+}
+
+.phase-preview {
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+  padding: 16px;
+  background: #fff;
+  margin-top: 16px;
+}
+
+/* ==================== TIMELINE ==================== */
+.timeline-container {
+  overflow: auto;
+  margin-top: 16px;
+  border: 1px solid var(--sap-border);
+  border-radius: 8px;
+  background: #fff;
+  max-height: 600px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.timeline-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  min-width: 100%;
+}
+
+.timeline-table th {
+  background: linear-gradient(180deg, #f8fafb 0%, #f2f5f7 100%);
+  border: 1px solid var(--sap-border);
+  padding: 6px 4px;
+  text-align: center;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  font-size: 10px;
+}
+
+.timeline-table th.month-header {
+  background: linear-gradient(180deg, #e8f1fb 0%, #dde9f5 100%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sap-accent);
+}
+
+.timeline-table td {
+  border: 1px solid #e5e5e5;
+  padding: 0;
+  height: 28px;
+  min-width: 32px;
+  text-align: center;
+  position: relative;
+  background: #fff;
+}
+
+.timeline-table .phase-label {
+  min-width: 140px;
+  text-align: left;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, #fafbfc 0%, #f8f9fa 100%);
+  font-weight: 600;
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  border-right: 2px solid var(--sap-accent);
+  font-size: 12px;
+}
+
+.timeline-table .subphase-label {
+  min-width: 160px;
+  text-align: left;
+  padding: 6px 12px 6px 20px;
+  background: #fcfcfc;
+  position: sticky;
+  left: 0;
+  z-index: 9;
+  border-right: 2px solid var(--sap-border);
+  font-size: 11px;
+  color: #666;
+}
+
+.timeline-block {
+  height: 24px;
+  margin: 2px;
+  border-radius: 3px;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+.timeline-block:hover {
+  opacity: 1;
+}
+
+/* Phase Colors */
+.phase-color-0 { background: #4CAF50; }
+.phase-color-1 { background: #2196F3; }
+.phase-color-2 { background: #FF9800; }
+.phase-color-3 { background: #9C27B0; }
+.phase-color-4 { background: #F44336; }
+.phase-color-5 { background: #00BCD4; }
+.phase-color-6 { background: #FFC107; }
+.phase-color-7 { background: #795548; }
+
+/* ==================== SUBPHASE CONTROLS ==================== */
+.subphase-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.subphase-row {
+  background: #f8f9fa !important;
+}
+
+.subphase-row td:first-child {
+  padding-left: 30px;
+  font-style: italic;
+  color: #666;
+}
+
+/* ==================== UTILITY CLASSES ==================== */
+.small {
+  font-size: 12px;
+  color: var(--sap-muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.pill {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #e3f2fd;
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0854a0;
+}
+
+.error {
+  color: var(--sap-error);
+  font-weight: 600;
+}
+
+.warning {
+  color: var(--sap-warning);
+  font-weight: 600;
+}
+
+.success {
+  color: var(--sap-success);
+  font-weight: 600;
+}
+
+/* ==================== AUTO-SAVE INDICATOR ==================== */
+.auto-save-indicator {
+  margin-top: 16px;
+  padding: 8px 12px;
+  background: #e8f5e9;
+  border: 1px solid #4CAF50;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sap-success);
+  animation: fadeIn 0.3s ease-in;
+}
+
+.auto-save-indicator.hidden {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== MODAL ==================== */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+@media (max-width: 1200px) {
+  .content {
+    flex-direction: column;
+  }
+
+  .left {
+    min-width: 100%;
+  }
+
+  .right {
+    width: 100%;
+    position: relative;
+  }
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .steps {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .chip {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+}
+
+/* ==================== PRINT STYLES ==================== */
+@media print {
+  .app-header,
+  .btn,
+  .btnbar,
+  .right {
+    display: none !important;
+  }
+
+  .panel {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}

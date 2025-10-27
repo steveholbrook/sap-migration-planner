@@ -1,0 +1,116 @@
+# SNP SAP Migration Planner - Deployment Guide
+
+## 📋 Prerequisites
+- GitHub account
+- Git installed on your computer
+- Basic command line knowledge
+
+## 🚀 Deployment Steps
+
+### Step 1: Create GitHub Repository
+1. Go to [GitHub](https://github.com) and sign in
+2. Click the **"+"** icon in the top right → **"New repository"**
+3. Name your repository: `snp-migration-planner`
+4. Set visibility to **Public** (required for free GitHub Pages)
+5. Check **"Add a README file"**
+6. Click **"Create repository"**
+
+### Step 2: Enable GitHub Pages
+1. In your repository, click **"Settings"** tab
+2. Scroll to **"Pages"** in the left sidebar
+3. Under **"Source"**, select **"Deploy from a branch"**
+4. Select **"main"** branch and **"/ (root)"** folder
+5. Click **"Save"**
+6. Wait 1-2 minutes for deployment
+
+### Step 3: Upload Application Files
+You have two options:
+
+#### Option A: Web Interface (Easier)
+1. Go to your repository main page
+2. Click **"Add file"** → **"Upload files"**
+3. Drag and drop these files:
+   - `index.html`
+   - `styles.css`
+   - `app.js`
+   - `config.js`
+4. Add commit message: "Initial deployment"
+5. Click **"Commit changes"**
+
+#### Option B: Git Command Line (Recommended)
+```bash
+# Clone your repository
+git clone https://github.com/YOUR-USERNAME/snp-migration-planner.git
+cd snp-migration-planner
+
+# Copy your application files to this directory
+# Then commit and push
+git add .
+git commit -m "Initial deployment of SNP Migration Planner"
+git push origin main
+```
+
+### Step 4: Access Your Application
+1. Wait 1-2 minutes for GitHub Pages to build
+2. Visit: `https://YOUR-USERNAME.github.io/snp-migration-planner/`
+3. Your app is now live! 🎉
+
+## 🔄 Updating Your Application
+Whenever you make changes:
+```bash
+git add .
+git commit -m "Description of your changes"
+git push origin main
+```
+
+GitHub Pages will automatically redeploy within 1-2 minutes.
+
+## 🛠️ Troubleshooting
+
+### Page Shows 404
+- Check that GitHub Pages is enabled in Settings
+- Ensure files are in the root directory (not in a subfolder)
+- Wait a few minutes - initial deployment can take time
+
+### Changes Not Showing
+- Clear your browser cache (Ctrl+Shift+R or Cmd+Shift+R)
+- Check commit was successful in repository
+- Wait 1-2 minutes for redeployment
+
+### Custom Domain (Optional)
+1. Purchase a domain from a registrar
+2. In repository Settings → Pages
+3. Add your custom domain
+4. Configure DNS with your registrar
+
+## 📁 File Structure
+```
+snp-migration-planner/
+├── index.html          # Main HTML file
+├── styles.css          # All CSS styles
+├── app.js             # Application logic
+├── config.js          # Configuration settings
+└── README.md          # Documentation
+```
+
+## 🔐 Important Notes
+- GitHub Pages serves static files only
+- All data is stored in browser localStorage
+- Users' data stays on their device (privacy-friendly)
+- No backend server required
+- Free hosting forever on GitHub Pages
+
+## 📊 Analytics (Optional)
+To track usage, add Google Analytics:
+1. Create Google Analytics account
+2. Add tracking code to `index.html` before `</head>`
+3. Push changes to GitHub
+
+## 🌐 Sharing Your App
+Share this URL with your team:
+`https://YOUR-USERNAME.github.io/snp-migration-planner/`
+
+You can also create a shortened URL using:
+- bit.ly
+- tinyurl.com
+- Your organization's URL shortener

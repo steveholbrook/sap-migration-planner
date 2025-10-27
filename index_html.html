@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SNP SAP Migration Planner - Calculate budget hours, allocate phases, and manage resources for SAP migration projects">
+  <meta name="keywords" content="SAP, Migration, Project Planning, Budget Calculator, SNP">
+  <title>SNP SAP Migration Planner</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%230a6ed1'>S</text></svg>">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Application Header -->
+  <div class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 100 28" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="28" fill="#fff" rx="4"/>
+        <text x="50" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0a6ed1">SNP</text>
+      </svg>
+      <h1 id="headerTitle">Step 1 · Create Budget Hours</h1>
+    </div>
+    <div class="steps">
+      <span class="chip active" id="stepChip1">1. Budget</span>
+      <span class="chip" id="stepChip2">2. Phases</span>
+      <span class="chip" id="stepChip3">3. Resources</span>
+    </div>
+  </div>
+
+  <!-- Budget Display Bar -->
+  <div class="budget-display hidden" id="budgetBar">
+    <div class="label">Total Budget Hours:</div>
+    <div class="value" id="budgetHoursTop">—</div>
+    <div class="small" id="durationInfoTop"></div>
+  </div>
+
+  <div class="content">
+    <!-- ==================== STEP 1: BUDGET CALCULATION ==================== -->
+    <div class="panel left" id="panelStep1">
+      <h2>Project Inputs</h2>
+      
+      <h3>Customer Information</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Customer Name *</label>
+          <input type="text" id="customerName" placeholder="Enter customer name" value="ACME Retail Ltd">
+        </div>
+        <div class="field">
+          <label>Custom Objects / Non-Standard Scope *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="customObjects" value="Yes"> Yes</label>
+            <label><input type="radio" name="customObjects" value="No" checked> No</label>
+          </div>
+        </div>
+      </div>
+      
+      <h3>Project Timeline</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Start Date *</label>
+          <input type="date" id="startDate" value="2025-06-01">
+        </div>
+        <div class="field">
+          <label>End Date *</label>
+          <input type="date" id="endDate" value="2026-02-28">
+        </div>
+      </div>
+
+      <h3>Source System Details</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Source System Application *</label>
+          <input type="text" id="srcApp" placeholder="e.g., SAP ECC 6.0 EhP8" value="SAP ECC 6.0 EhP8">
+        </div>
+        <div class="field">
+          <label>Source System DB *</label>
+          <input type="text" id="srcDb" placeholder="e.g., Oracle 12c" value="Oracle 12c">
+        </div>
+        <div class="field">
+          <label>SAP Module Count *</label>
+          <input type="number" id="moduleCount" min="0" step="1" value="6">
+        </div>
+        <div class="field">
+          <label>Database Size (TB) *</label>
+          <input type="number" id="dbSizeTb" min="0" step="0.1" value="17">
+        </div>
+      </div>
+
+      <h3>Migration Configuration</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Type of Migration *</label>
+          <select id="migrationType">
+            <option value="">Select...</option>
+            <option>Selective</option>
+            <option selected>Non-Selective</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Core Technology *</label>
+          <select id="coreTech">
+            <option value="">Select...</option>
+            <option>DTS</option>
+            <option selected>TC</option>
+          </select>
+        </div>
+        <div class="field full-width">
+          <label>Support Technology * (Multiple Selection)</label>
+          <div class="multi-select" id="supportTechContainer">
+            <div class="multi-select-display" id="supportTechDisplay">
+              <span class="small">Click to select technologies...</span>
+            </div>
+            <div class="multi-select-dropdown hidden" id="supportTechDropdown">
+              <div class="multi-select-option">
+                <input type="checkbox" value="TDO" id="st_tdo">
+                <label for="st_tdo">TDO (Test Data Orchestration)</label>
+              </div>
+              <div class="multi-select-option">
+                <input type="checkbox" value="SNP Validate" id="st_validate">
+                <label for="st_validate">SNP Validate</label>
+              </div>
+              <div class="multi-select-option">
+                <input type="checkbox" value="RESC Shell" id="st_resc">
+                <label for="st_resc">RESC Shell</label>
+              </div>
+            </div>
+          </div>
+          <div class="multi-select-info">Each selected technology adds 100 hours to the budget</div>
+        </div>
+        <div class="field">
+          <label>Downtime Technology *</label>
+          <select id="downtimeTech">
+            <option value="">Select...</option>
+            <option>No</option>
+            <option selected>Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="margin-top:8px;">
+            <input type="checkbox" id="tdRequired" checked>
+            Technical Downtime Required
+          </label>
+        </div>
+      </div>
+
+      <h3>Special Instructions & Contingency Guidelines</h3>
+      <div class="special-instructions">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:40px;">#</th>
+              <th>Instruction</th>
+              <th style="width:100px;text-align:center;">Contingency<br>(Days)</th>
+              <th style="width:80px;text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="instructionsTable">
+            <tr class="instruction-item" data-id="data-volume" data-days="2">
+              <td>1</td>
+              <td>
+                <strong>Data Volume and Database Size</strong><br>
+                <small>For every TB over 5TB baseline, add 1-2 days contingency for testing and go-live phases.</small>
+              </td>
+              <td class="center"><span class="pill">2 days</span></td>
+              <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+            </tr>
+            <tr class="instruction-item" data-id="transformation" data-days="3">
+              <td>2</td>
+              <td>
+                <strong>Transformation Complexity</strong><br>
+                <small>Add 15-20% contingency to Design/Build phases for complex transformations.</small>
+              </td>
+              <td class="center"><span class="pill">3 days</span></td>
+              <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+            </tr>
+            <tr class="instruction-item" data-id="custom-objects" data-days="10">
+              <td>3</td>
+              <td>
+                <strong>Custom Objects Discovery</strong><br>
+                <small>Add 5-10 days discovery buffer for custom object dependencies.</small>
+              </td>
+              <td class="center"><span class="pill">10 days</span></td>
+              <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+            </tr>
+            <tr class="instruction-item" data-id="decision-making" data-days="3">
+              <td>4</td>
+              <td>
+                <strong>Decision-Making Buffer</strong><br>
+                <small>Add 2-3 days for customer acceptance milestones.</small>
+              </td>
+              <td class="center"><span class="pill">3 days</span></td>
+              <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+            </tr>
+            <tr class="instruction-item" data-id="staff-availability" data-days="5">
+              <td>5</td>
+              <td>
+                <strong>Staff & System Availability</strong><br>
+                <small>Add 5 days startup buffer for access and availability.</small>
+              </td>
+              <td class="center"><span class="pill">5 days</span></td>
+              <td class="center"><button class="btn small danger instruction-remove">Remove</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Risks, Issues & Special Instructions</h3>
+      <div>
+        <table class="table" id="riskTable">
+          <thead>
+            <tr>
+              <th style="width:60px;text-align:center;">#</th>
+              <th>Description</th>
+              <th style="width:120px;text-align:center;">Contingency<br>(Days)</th>
+              <th style="width:80px;text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="btnbar" style="justify-content:flex-start;">
+          <button class="btn small" id="addRiskBtn">+ Add Risk/Issue</button>
+          <span class="small">Contingency days are converted to hours (8h/day) and added to the budget.</span>
+        </div>
+      </div>
+
+      <div class="btnbar">
+        <input type="file" id="uploadFile" accept=".json,.csv" class="hidden">
+        <button class="btn" id="uploadBtn">📤 Upload Parameters</button>
+        <button class="btn" id="downloadBtn">💾 Download Parameters</button>
+        <button class="btn" id="saveProjectBtn">💾 Save Project</button>
+        <button class="btn" id="loadProjectBtn">📂 Load Project</button>
+        <button class="btn primary" id="calcBtn">Calculate Budget</button>
+      </div>
+      <div class="result">
+        <span class="small">Total Budget Hours:</span>
+        <span class="value" id="budgetHours">—</span>
+        <span class="small" id="durationInfo"></span>
+      </div>
+
+      <div class="btnbar" style="justify-content:flex-end;">
+        <button class="btn primary" id="goStep2Btn" disabled>Next: Allocate Across Phases →</button>
+      </div>
+    </div>
+
+    <!-- Model Settings Panel (Right Side) -->
+    <div class="panel right" id="modelPanel">
+      <h2>Model Settings</h2>
+      <div class="small">These coefficients control how the budget is calculated.</div>
+      
+      <div class="field" style="margin-top:16px;">
+        <label>Base Hours per Month</label>
+        <input type="number" id="coefBasePerMonth" min="0" step="1" value="200">
+        <div class="small">Base allocation per project month</div>
+      </div>
+      
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="field">
+          <label>Hours per SAP Module</label>
+          <input type="number" id="coefPerModule" min="0" step="1" value="20">
+          <div class="small">Per module complexity</div>
+        </div>
+        <div class="field">
+          <label>Hours per TB</label>
+          <input type="number" id="coefPerTb" min="0" step="1" value="10">
+          <div class="small">Data volume factor</div>
+        </div>
+      </div>
+      
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="field">
+          <label>Risk Multiplier</label>
+          <input type="number" id="coefRisk" min="0" step="0.05" value="1.00">
+          <div class="small">Risk adjustment</div>
+        </div>
+        <div class="field">
+          <label>Overhead (%)</label>
+          <input type="number" id="coefOverheadPct" min="0" step="1" value="15">
+          <div class="small">PM overhead</div>
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>Customer Maturity Multiplier</label>
+        <input type="number" id="coefMaturity" min="0" step="0.05" value="1.00">
+        <div class="small">Customer readiness factor</div>
+      </div>
+
+      <div class="formula-box">
+        <strong style="font-size:13px;">Calculation Formula:</strong>
+        <div class="small" style="margin-top:8px;line-height:1.6;">
+          <strong>Base =</strong> (Months × 200) + (Modules × 20) + (TB × 10)<br>
+          <strong>Tech =</strong> Support Technologies × 100<br>
+          <strong>Adjusted =</strong> (Base + Tech) × Risk × (1 + Overhead%) × Maturity<br>
+          <strong>Total =</strong> Adjusted + (Contingency Days × 8)
+        </div>
+      </div>
+
+      <!-- Auto-save indicator -->
+      <div id="autoSaveIndicator" class="auto-save-indicator hidden">
+        <span class="save-icon">💾</span>
+        <span class="save-text">Auto-saved</span>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 2: PHASE ALLOCATION ==================== -->
+    <div class="panel left hidden" id="panelStep2" style="max-width:1200px;">
+      <h2>Step 2 · Allocate Budget Across Phases</h2>
+      <div class="small">Distribute hours across phases. Percentages must sum to 100%.</div>
+      
+      <table class="table" id="phaseTable">
+        <thead>
+          <tr>
+            <th style="width:80px;text-align:center;">Sequence</th>
+            <th style="width:100px;text-align:center;">Include</th>
+            <th style="width:200px;">Phase Name</th>
+            <th style="width:120px;text-align:center;">% of Total</th>
+            <th style="width:80px;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      
+      <div class="btnbar" style="justify-content:space-between;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <button class="btn small" id="addPhaseBtn">+ Add Phase</button>
+          <span class="small">Sum: <strong id="phasePctSum">0</strong>%</span>
+          <span class="small" id="phaseSumStatus"></span>
+        </div>
+      </div>
+      
+      <div style="margin-top:20px;">
+        <h3>Preview: Calculated Phase Hours & Timeline</h3>
+        <div id="phasePreview" class="phase-preview">No plan generated yet. Click "Generate Plan" after setting phase percentages.</div>
+        <div id="timelineContainer" class="timeline-container hidden"></div>
+        <div class="btnbar">
+          <button class="btn primary" id="genPlanBtn" disabled>Generate Plan</button>
+          <button class="btn" id="exportTimelineBtn">📊 Export High-Level Plan</button>
+          <button class="btn primary" id="toStep3Btn" disabled>Next: Allocate Resources →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 3: RESOURCE ALLOCATION ==================== -->
+    <div class="panel left hidden" id="panelStep3" style="max-width:1200px;">
+      <h2>Step 3 · Allocate Budget Across Resources</h2>
+      <div class="small">Define resources and their allocation. Full-Time = 160h/month, Part-Time = 80h/month, Enablement = 30h/month, Light Touch = 20h/month, Shadow = 10h/month</div>
+      
+      <!-- Budget adjustment display -->
+      <div class="result" style="margin-bottom:20px;">
+        <span class="small">Adjusted Budget Hours:</span>
+        <span class="value" id="adjustedBudget">—</span>
+        <span class="small" id="allocationInfo"></span>
+      </div>
+      
+      <table class="table" id="resTable">
+        <thead>
+          <tr>
+            <th style="width:60px;text-align:center;">#</th>
+            <th>Resource Type</th>
+            <th style="width:130px;">Weighting</th>
+            <th style="width:100px;">Start Month</th>
+            <th style="width:130px;">Distribution</th>
+            <th style="width:80px;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      
+      <div class="btnbar" style="justify-content:space-between;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <button class="btn small" id="addResourceBtn">+ Add Resource</button>
+          <span class="small">Total allocation will be calculated automatically</span>
+        </div>
+      </div>
+      
+      <div style="margin-top:20px;">
+        <h3>Resource Allocation Timeline 
+          <label style="font-size:12px;margin-left:20px;font-weight:normal;">
+            <input type="checkbox" id="displayHoursToggle">
+            Display hrs
+          </label>
+        </h3>
+        <div id="resourceTimeline" class="timeline-container hidden"></div>
+      </div>
+      
+      <div style="margin-top:20px;">
+        <h3>Resource Allocation Summary</h3>
+        <div id="resourcePreview" class="phase-preview">No resources added yet. Add resources above to see allocation details.</div>
+        <div class="btnbar">
+          <button class="btn" id="exportResourceBtn">📊 Export Resource Allocation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden modals and dialogs -->
+  <div id="loadProjectModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Load Saved Project</h2>
+      <div id="savedProjectsList"></div>
+      <div class="btnbar">
+        <button class="btn" onclick="closeLoadProjectModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
